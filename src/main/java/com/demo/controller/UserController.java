@@ -1,6 +1,7 @@
 package com.demo.controller;
 
 import com.demo.model.User;
+import com.demo.dto.UserDTO;
 import com.demo.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
@@ -37,6 +38,25 @@ public class UserController {
     @GetMapping("/username/{username}")
     public Optional<User> getUserByUsername(@PathVariable String username) {
         return userService.getUserByUsername(username);
+    }
+
+    @PutMapping("/{id}")
+    public User updateUser(@PathVariable Long id, @RequestBody UserDTO userDTO) {
+        User existingUser = userService.getUserById(id)
+                .orElseThrow(() -> new RuntimeException("User not found with id: " + id));
+
+        if (userDTO.getUsername() != null) {
+            existingUser.setUsername(userDTO.getUsername());
+        }
+        if (userDTO.getEmail() != null) {
+            existingUser.setEmail(userDTO.getEmail());
+        }
+        // Only update password if it is provided (non-null); otherwise keep existing password
+        if (userDTO.getPassword() != null) {
+            existingUser.setPassword(userDTO.getPassword());
+        }
+
+        return userService.saveUser(existingUser);
     }
 
     @DeleteMapping("/{id}")

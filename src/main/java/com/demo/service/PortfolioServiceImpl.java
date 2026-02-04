@@ -37,14 +37,16 @@ public class PortfolioServiceImpl implements PortfolioService {
     @Override
     @Transactional
     public PortfolioDTO savePortfolio(PortfolioDTO portfolioDTO) {
-        // Fetch stock IDs
+        // Fetch stock IDs (may be null or empty)
         List<Long> stockIds = portfolioDTO.getStockIds();
         if (stockIds == null) {
             stockIds = new java.util.ArrayList<>();
         }
 
-        // Fetch stocks by their IDs (assuming they exist)
-        List<Stock> stocks = stockRepository.findAllById(stockIds);
+        // Fetch stocks by their IDs only if provided
+        List<Stock> stocks = (stockIds != null && !stockIds.isEmpty())
+                ? stockRepository.findAllById(stockIds)
+                : List.of();
 
         // Create or update Portfolio entity
         Portfolio portfolio = new Portfolio();

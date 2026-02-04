@@ -29,14 +29,32 @@ public class StockController {
     // Create or update a stock
     @PostMapping
     public ResponseEntity<StockDTO> createOrUpdateStock(@RequestBody StockDTO stockDTO) {
-        // Convert DTO to entity
         Stock stock = stockDTO.toEntity();
-
-        // Save the stock (create or update)
         Stock savedStock = stockService.saveStock(stock);
-
-        // Convert the saved entity back to DTO and return it
         return new ResponseEntity<>(StockDTO.fromEntity(savedStock), HttpStatus.CREATED);
+    }
+
+    // Update an existing stock by ID
+    @PutMapping("/{id}")
+    public ResponseEntity<StockDTO> updateStock(@PathVariable Long id, @RequestBody StockDTO stockDTO) {
+        Stock existingStock = stockService.getStockById(id)
+                .orElseThrow(() -> new RuntimeException("Stock not found with id: " + id));
+
+        if (stockDTO.getSymbol() != null) {
+            existingStock.setSymbol(stockDTO.getSymbol());
+        }
+        if (stockDTO.getCompanyName() != null) {
+            existingStock.setCompanyName(stockDTO.getCompanyName());
+        }
+        if (stockDTO.getCurrentPrice() != null) {
+            existingStock.setCurrentPrice(stockDTO.getCurrentPrice());
+        }
+        if (stockDTO.getQuantity() != null) {
+            existingStock.setQuantity(stockDTO.getQuantity());
+        }
+
+        Stock savedStock = stockService.saveStock(existingStock);
+        return new ResponseEntity<>(StockDTO.fromEntity(savedStock), HttpStatus.OK);
     }
 
     // Get all stocks
@@ -63,6 +81,13 @@ public class StockController {
         Optional<Stock> stock = stockService.getStockBySymbol(symbol);
         return stock.map(value -> new ResponseEntity<>(StockDTO.fromEntity(value), HttpStatus.OK))
                 .orElseGet(() -> new ResponseEntity<>(HttpStatus.NOT_FOUND));
+    }
+
+    // Get live price for a stock symbol (updates the stored stock price using Alpha Vantage)
+    @GetMapping("/live/{symbol}")
+    public ResponseEntity<StockDTO> getLiveStockPrice(@PathVariable String symbol) {
+        Stock updatedStock = stockService.refreshLivePrice(symbol);
+        return new ResponseEntity<>(StockDTO.fromEntity(updatedStock), HttpStatus.OK);
     }
 
     // Delete stock by ID

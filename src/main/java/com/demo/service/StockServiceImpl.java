@@ -82,7 +82,17 @@ public class StockServiceImpl implements StockService {
     }
 
     @Override
+<<<<<<< HEAD
     public java.util.Map<String, Double> getStockHistory(String symbol, String range) {
         return alphaVantageService.getStockHistory(symbol, range);
+=======
+    public Stock refreshLivePrice(String symbol) {
+        Stock stock = stockRepository.findBySymbol(symbol)
+                .orElseThrow(() -> new RuntimeException("Stock not found with symbol: " + symbol));
+
+        Double livePrice = alphaVantageService.getLivePrice(symbol);
+        stock.setCurrentPrice(livePrice);
+        return stockRepository.save(stock);
+>>>>>>> 08b183fb1d72b6ae390d15939fb3e77f5492cea4
     }
 }

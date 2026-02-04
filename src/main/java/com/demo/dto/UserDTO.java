@@ -7,12 +7,14 @@ public class UserDTO {
     private Long id;
     private String username;
     private String email;
+    private String password;
 
     // Constructor
-    public UserDTO(Long id, String username, String email) {
+    public UserDTO(Long id, String username, String email, String password) {
         this.id = id;
         this.username = username;
         this.email = email;
+        this.password = password;
     }
 
     // Getters and Setters
@@ -40,15 +42,23 @@ public class UserDTO {
         this.email = email;
     }
 
+    public String getPassword() {
+        return password;
+    }
+
+    public void setPassword(String password) {
+        this.password = password;
+    }
+
     // Convert a User entity to a UserDTO
     public static UserDTO fromEntity(User user) {
-        return new UserDTO((long) user.getId(), user.getUsername(), user.getEmail());
+        return new UserDTO(user.getId(), user.getUsername(), user.getEmail(), user.getPassword());
     }
 
     // Convert a UserDTO to a User entity (optional, if needed for updates)
     public User toEntity() {
         User user = new User();
-        user.setId(Math.toIntExact(this.id));
+        user.setId(this.id);
         user.setUsername(this.username);
         user.setEmail(this.email);
         return user;

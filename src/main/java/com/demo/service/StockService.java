@@ -28,6 +28,11 @@ public interface StockService {
     // Calculate the total value of all stocks in the portfolio
     Double getTotalPortfolioValue();
 
+<<<<<<< HEAD
     // Get stock history
     java.util.Map<String, Double> getStockHistory(String symbol, String range);
+=======
+    // Update a stock's current price from Alpha Vantage and return the updated entity
+    Stock refreshLivePrice(String symbol);
+>>>>>>> 08b183fb1d72b6ae390d15939fb3e77f5492cea4
 }
