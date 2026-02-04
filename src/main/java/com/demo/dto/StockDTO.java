@@ -66,8 +66,10 @@ public class StockDTO {
 
     // Convert a Stock entity to a StockDTO
     public static StockDTO fromEntity(Stock stock) {
-        Double totalValue = stock.getCurrentPrice() * stock.getQuantity();
-        return new StockDTO(stock.getSymbol(), stock.getCompanyName(), stock.getCurrentPrice(), stock.getQuantity(), totalValue);
+        Double price = stock.getCurrentPrice() != null ? stock.getCurrentPrice() : 0.0;
+        Integer qty = stock.getQuantity() != null ? stock.getQuantity() : 0;
+        Double totalValue = price * qty;
+        return new StockDTO(stock.getSymbol(), stock.getCompanyName(), price, qty, totalValue);
     }
 
     // Convert a StockDTO to a Stock entity (optional, for updates)

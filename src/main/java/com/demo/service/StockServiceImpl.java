@@ -12,10 +12,12 @@ import java.util.Optional;
 public class StockServiceImpl implements StockService {
 
     private final StockRepository stockRepository;
+    private final AlphaVantageService alphaVantageService;
 
     @Autowired
-    public StockServiceImpl(StockRepository stockRepository) {
+    public StockServiceImpl(StockRepository stockRepository, AlphaVantageService alphaVantageService) {
         this.stockRepository = stockRepository;
+        this.alphaVantageService = alphaVantageService;
     }
 
     @Override
@@ -52,5 +54,15 @@ public class StockServiceImpl implements StockService {
     public Double getTotalPortfolioValue() {
         List<Stock> stocks = stockRepository.findAll();
         return stocks.stream().mapToDouble(Stock::getTotalValue).sum();
+    }
+
+    @Override
+    public Stock refreshLivePrice(String symbol) {
+        Stock stock = stockRepository.findBySymbol(symbol)
+                .orElseThrow(() -> new RuntimeException("Stock not found with symbol: " + symbol));
+
+        Double livePrice = alphaVantageService.getLivePrice(symbol);
+        stock.setCurrentPrice(livePrice);
+        return stockRepository.save(stock);
     }
 }
