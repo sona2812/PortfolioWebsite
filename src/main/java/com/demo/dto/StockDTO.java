@@ -4,9 +4,11 @@ import com.demo.model.Stock;
 
 public class StockDTO {
 
+    private Long id;
     private String symbol;
     private String companyName;
     private Double currentPrice;
+    private Double changePercent;
     private Integer quantity;
     private Double totalValue;
 
@@ -15,7 +17,22 @@ public class StockDTO {
     }
 
     // Constructor to initialize all fields
-    public StockDTO(String symbol, String companyName, Double currentPrice, Integer quantity, Double totalValue) {
+    public StockDTO(Long id, String symbol, String companyName, Double currentPrice, Double changePercent,
+            Integer quantity,
+            Double totalValue) {
+        this.id = id;
+        this.symbol = symbol;
+        this.companyName = companyName;
+        this.currentPrice = currentPrice;
+        this.changePercent = changePercent;
+        this.quantity = quantity;
+        this.totalValue = totalValue;
+    }
+
+    // Old Constructor for backward compatibility
+    public StockDTO(Long id, String symbol, String companyName, Double currentPrice, Integer quantity,
+            Double totalValue) {
+        this.id = id;
         this.symbol = symbol;
         this.companyName = companyName;
         this.currentPrice = currentPrice;
@@ -24,6 +41,14 @@ public class StockDTO {
     }
 
     // Getters and Setters
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
     public String getSymbol() {
         return symbol;
     }
@@ -48,6 +73,14 @@ public class StockDTO {
         this.currentPrice = currentPrice;
     }
 
+    public Double getChangePercent() {
+        return changePercent;
+    }
+
+    public void setChangePercent(Double changePercent) {
+        this.changePercent = changePercent;
+    }
+
     public Integer getQuantity() {
         return quantity;
     }
@@ -66,16 +99,25 @@ public class StockDTO {
 
     // Convert a Stock entity to a StockDTO
     public static StockDTO fromEntity(Stock stock) {
-        Double totalValue = stock.getCurrentPrice() * stock.getQuantity();
-        return new StockDTO(stock.getSymbol(), stock.getCompanyName(), stock.getCurrentPrice(), stock.getQuantity(), totalValue);
+        double price = stock.getCurrentPrice() != null ? stock.getCurrentPrice() : 0.0;
+        int qty = stock.getQuantity() != null ? stock.getQuantity() : 0;
+        Double totalValue = price * qty;
+
+        return new StockDTO(stock.getId(), stock.getSymbol(), stock.getCompanyName(), stock.getCurrentPrice(),
+                stock.getChangePercent(),
+                stock.getQuantity(), totalValue);
     }
 
     // Convert a StockDTO to a Stock entity (optional, for updates)
     public Stock toEntity() {
         Stock stock = new Stock();
+        if (this.id != null) {
+            stock.setId(this.id);
+        }
         stock.setSymbol(this.symbol);
         stock.setCompanyName(this.companyName);
         stock.setCurrentPrice(this.currentPrice);
+        stock.setChangePercent(this.changePercent);
         stock.setQuantity(this.quantity);
         return stock;
     }
@@ -83,7 +125,8 @@ public class StockDTO {
     @Override
     public String toString() {
         return "StockDTO{" +
-                "symbol='" + symbol + '\'' +
+                "id=" + id +
+                ", symbol='" + symbol + '\'' +
                 ", companyName='" + companyName + '\'' +
                 ", currentPrice=" + currentPrice +
                 ", quantity=" + quantity +

@@ -13,7 +13,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-
 import java.util.stream.Collectors;
 
 @RestController
@@ -94,5 +93,17 @@ public class StockController {
     public ResponseEntity<Double> getTotalPortfolioValue() {
         Double totalValue = stockService.getTotalPortfolioValue();
         return new ResponseEntity<>(totalValue, HttpStatus.OK);
+    }
+
+    // Get stock history
+    @GetMapping("/history/{symbol}/{range}")
+    public ResponseEntity<java.util.Map<String, Double>> getStockHistory(@PathVariable String symbol,
+            @PathVariable String range) {
+        java.util.Map<String, Double> history = stockService.getStockHistory(symbol, range);
+        if (history != null) {
+            return new ResponseEntity<>(history, HttpStatus.OK);
+        } else {
+            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+        }
     }
 }

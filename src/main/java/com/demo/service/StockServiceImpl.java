@@ -12,10 +12,12 @@ import java.util.Optional;
 public class StockServiceImpl implements StockService {
 
     private final StockRepository stockRepository;
+    private final AlphaVantageService alphaVantageService;
 
     @Autowired
-    public StockServiceImpl(StockRepository stockRepository) {
+    public StockServiceImpl(StockRepository stockRepository, AlphaVantageService alphaVantageService) {
         this.stockRepository = stockRepository;
+        this.alphaVantageService = alphaVantageService;
     }
 
     @Override
@@ -25,17 +27,42 @@ public class StockServiceImpl implements StockService {
 
     @Override
     public List<Stock> getAllStocks() {
-        return stockRepository.findAll();
+        List<Stock> stocks = stockRepository.findAll();
+        // Update prices from Alpha Vantage (careful with rate limits)
+        // Only update if it's been a while? The service handles caching, so it's safer.
+        // However, updating ALL stocks in a loop might still trigger rate limits if
+        // cache is empty.
+        // For now, let's try updating them. Ideally, we should do this asynchronously
+        // or on demand per stock.
+        for (Stock stock : stocks) {
+            updateStockPrice(stock);
+        }
+        return stockRepository.saveAll(stocks);
+    }
+
+    private void updateStockPrice(Stock stock) {
+        AlphaVantageService.QuoteData quote = alphaVantageService.getStockQuote(stock.getSymbol());
+        if (quote != null) {
+            stock.setCurrentPrice(quote.price);
+            stock.setChangePercent(quote.changePercent);
+            stock.setPreviousClose(quote.previousClose);
+        }
     }
 
     @Override
     public Optional<Stock> getStockById(Long id) {
-        return stockRepository.findById(id);
+        Optional<Stock> stock = stockRepository.findById(id);
+        stock.ifPresent(this::updateStockPrice);
+        stock.ifPresent(stockRepository::save);
+        return stock;
     }
 
     @Override
     public Optional<Stock> getStockBySymbol(String symbol) {
-        return stockRepository.findBySymbol(symbol);
+        Optional<Stock> stock = stockRepository.findBySymbol(symbol);
+        stock.ifPresent(this::updateStockPrice);
+        stock.ifPresent(stockRepository::save);
+        return stock;
     }
 
     @Override
@@ -45,12 +72,17 @@ public class StockServiceImpl implements StockService {
 
     @Override
     public void deleteStockBySymbol(String symbol) {
-        stockRepository.findBySymbol(symbol).ifPresent(stock -> stockRepository.delete(stock));
+        stockRepository.findBySymbol(symbol).ifPresent(stockRepository::delete);
     }
 
     @Override
     public Double getTotalPortfolioValue() {
         List<Stock> stocks = stockRepository.findAll();
         return stocks.stream().mapToDouble(Stock::getTotalValue).sum();
+    }
+
+    @Override
+    public java.util.Map<String, Double> getStockHistory(String symbol, String range) {
+        return alphaVantageService.getStockHistory(symbol, range);
     }
 }

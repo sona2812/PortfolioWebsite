@@ -18,11 +18,14 @@ public class PortfolioServiceImpl implements PortfolioService {
 
     private final PortfolioRepository portfolioRepository;
     private final StockRepository stockRepository;
+    private final com.demo.repository.TransactionRepository transactionRepository;
 
     @Autowired
-    public PortfolioServiceImpl(PortfolioRepository portfolioRepository, StockRepository stockRepository) {
+    public PortfolioServiceImpl(PortfolioRepository portfolioRepository, StockRepository stockRepository,
+            com.demo.repository.TransactionRepository transactionRepository) {
         this.portfolioRepository = portfolioRepository;
         this.stockRepository = stockRepository;
+        this.transactionRepository = transactionRepository;
     }
 
     /**
@@ -36,6 +39,9 @@ public class PortfolioServiceImpl implements PortfolioService {
     public PortfolioDTO savePortfolio(PortfolioDTO portfolioDTO) {
         // Fetch stock IDs
         List<Long> stockIds = portfolioDTO.getStockIds();
+        if (stockIds == null) {
+            stockIds = new java.util.ArrayList<>();
+        }
 
         // Fetch stocks by their IDs (assuming they exist)
         List<Stock> stocks = stockRepository.findAllById(stockIds);
@@ -45,14 +51,15 @@ public class PortfolioServiceImpl implements PortfolioService {
         portfolio.setId(portfolioDTO.getId());
         portfolio.setName(portfolioDTO.getName());
         portfolio.setDescription(portfolioDTO.getDescription());
-        portfolio.setStocks(stocks);  // Set the stocks related to this portfolio
+        portfolio.setStocks(stocks); // Set the stocks related to this portfolio
 
         // Save portfolio to the repository
         Portfolio savedPortfolio = portfolioRepository.save(portfolio);
 
         // Calculate total value of the portfolio (sum of stock prices)
         Double totalValue = stocks.stream()
-                .mapToDouble(stock -> stock.getCurrentPrice() * stock.getQuantity()) // Assuming stock has price and quantity
+                .mapToDouble(stock -> stock.getCurrentPrice() * stock.getQuantity()) // Assuming stock has price and
+                                                                                     // quantity
                 .sum();
 
         // Return the saved portfolio as a DTO
@@ -65,8 +72,6 @@ public class PortfolioServiceImpl implements PortfolioService {
         );
     }
 
-
-
     /**
      * Retrieves all portfolios.
      *
@@ -78,15 +83,15 @@ public class PortfolioServiceImpl implements PortfolioService {
         return portfolios.stream()
                 .map(portfolio -> {
                     Double totalValue = portfolio.getStocks().stream()
-                            .mapToDouble(stock -> stock.getCurrentPrice() * stock.getQuantity()) // Calculate total value
+                            .mapToDouble(stock -> stock.getCurrentPrice() * stock.getQuantity()) // Calculate total
+                                                                                                 // value
                             .sum();
                     return new PortfolioDTO(
                             portfolio.getId(),
                             portfolio.getName(),
                             portfolio.getDescription(),
                             totalValue,
-                            portfolio.getStocks().stream().map(Stock::getId).collect(Collectors.toList())
-                    );
+                            portfolio.getStocks().stream().map(Stock::getId).collect(Collectors.toList()));
                 })
                 .collect(Collectors.toList());
     }
@@ -109,7 +114,8 @@ public class PortfolioServiceImpl implements PortfolioService {
 
         // Calculate the total value of the portfolio (sum of stock prices)
         Double totalValue = portfolio.getStocks().stream()
-                .mapToDouble(stock -> stock.getCurrentPrice() * stock.getQuantity()) // Assuming Stock has price and quantity
+                .mapToDouble(stock -> stock.getCurrentPrice() * stock.getQuantity()) // Assuming Stock has price and
+                                                                                     // quantity
                 .sum();
 
         // Convert the entity to DTO
@@ -118,8 +124,7 @@ public class PortfolioServiceImpl implements PortfolioService {
                 portfolio.getName(),
                 portfolio.getDescription(),
                 totalValue,
-                portfolio.getStocks().stream().map(Stock::getId).collect(Collectors.toList())
-        );
+                portfolio.getStocks().stream().map(Stock::getId).collect(Collectors.toList()));
     }
 
     /**
@@ -133,6 +138,11 @@ public class PortfolioServiceImpl implements PortfolioService {
         if (!portfolioRepository.existsById(portfolioId)) {
             throw new RuntimeException("Portfolio not found");
         }
+
+        // Delete associated transactions first to avoid FK constraints
+        List<com.demo.model.Transaction> transactions = transactionRepository.findByPortfolioId(portfolioId);
+        transactionRepository.deleteAll(transactions);
+
         portfolioRepository.deleteById(portfolioId);
     }
 }

@@ -27,4 +27,7 @@ public interface StockService {
 
     // Calculate the total value of all stocks in the portfolio
     Double getTotalPortfolioValue();
+
+    // Get stock history
+    java.util.Map<String, Double> getStockHistory(String symbol, String range);
 }

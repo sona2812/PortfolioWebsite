@@ -1,6 +1,5 @@
 package com.demo.model;
 
-
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -16,6 +15,8 @@ public class Stock {
     private String symbol;
     private String companyName;
     private Double currentPrice;
+    private Double changePercent;
+    private Double previousClose;
     private Integer quantity;
 
     // Default constructor
@@ -61,6 +62,22 @@ public class Stock {
 
     public void setCurrentPrice(Double currentPrice) {
         this.currentPrice = currentPrice;
+    }
+
+    public Double getChangePercent() {
+        return changePercent;
+    }
+
+    public void setChangePercent(Double changePercent) {
+        this.changePercent = changePercent;
+    }
+
+    public Double getPreviousClose() {
+        return previousClose;
+    }
+
+    public void setPreviousClose(Double previousClose) {
+        this.previousClose = previousClose;
     }
 
     public Integer getQuantity() {

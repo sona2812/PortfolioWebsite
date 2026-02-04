@@ -26,8 +26,8 @@ public class TransactionServiceImpl implements TransactionService {
 
     @Autowired
     public TransactionServiceImpl(TransactionRepository transactionRepository,
-                                  PortfolioRepository portfolioRepository,
-                                  StockRepository stockRepository) {
+            PortfolioRepository portfolioRepository,
+            StockRepository stockRepository) {
         this.transactionRepository = transactionRepository;
         this.portfolioRepository = portfolioRepository;
         this.stockRepository = stockRepository;
@@ -42,6 +42,11 @@ public class TransactionServiceImpl implements TransactionService {
     @Override
     @Transactional
     public TransactionDTO saveTransaction(TransactionDTO transactionDTO) {
+        if (transactionDTO.getPortfolioId() == null)
+            throw new IllegalArgumentException("Portfolio ID cannot be null");
+        if (transactionDTO.getStockId() == null)
+            throw new IllegalArgumentException("Stock ID cannot be null");
+
         // Fetch portfolio and stock using the provided IDs
         Optional<Portfolio> portfolioOpt = portfolioRepository.findById(transactionDTO.getPortfolioId());
         Optional<Stock> stockOpt = stockRepository.findById(transactionDTO.getStockId());
@@ -59,10 +64,14 @@ public class TransactionServiceImpl implements TransactionService {
         transaction.setId(transactionDTO.getId());
         transaction.setPortfolio(portfolioOpt.get());
         transaction.setStock(stockOpt.get());
-        transaction.setType(TransactionType.valueOf(transactionDTO.getTransactionType()));  // Convert string to enum
+        transaction.setType(TransactionType.valueOf(transactionDTO.getTransactionType())); // Convert string to enum
         transaction.setAmount(transactionDTO.getAmount());
         transaction.setPricePerUnit(transactionDTO.getPricePerUnit());
-        transaction.setTransactionDate(transactionDTO.getTransactionDate());
+        if (transactionDTO.getTransactionDate() != null) {
+            transaction.setTransactionDate(transactionDTO.getTransactionDate());
+        } else {
+            transaction.setTransactionDate(new java.util.Date());
+        }
 
         // Save the transaction in the repository
         Transaction savedTransaction = transactionRepository.save(transaction);
@@ -75,8 +84,7 @@ public class TransactionServiceImpl implements TransactionService {
                 savedTransaction.getType().name(),
                 savedTransaction.getAmount(),
                 savedTransaction.getPricePerUnit(),
-                savedTransaction.getTransactionDate()
-        );
+                savedTransaction.getTransactionDate());
     }
 
     /**
@@ -95,8 +103,7 @@ public class TransactionServiceImpl implements TransactionService {
                         transaction.getType().name(),
                         transaction.getAmount(),
                         transaction.getPricePerUnit(),
-                        transaction.getTransactionDate()
-                ))
+                        transaction.getTransactionDate()))
                 .collect(Collectors.toList());
     }
 
@@ -117,8 +124,7 @@ public class TransactionServiceImpl implements TransactionService {
                         transaction.getType().name(),
                         transaction.getAmount(),
                         transaction.getPricePerUnit(),
-                        transaction.getTransactionDate()
-                ))
+                        transaction.getTransactionDate()))
                 .collect(Collectors.toList());
     }
 
@@ -144,8 +150,7 @@ public class TransactionServiceImpl implements TransactionService {
                 transaction.getType().name(),
                 transaction.getAmount(),
                 transaction.getPricePerUnit(),
-                transaction.getTransactionDate()
-        );
+                transaction.getTransactionDate());
     }
 
     /**
