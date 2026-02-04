@@ -27,6 +27,15 @@ public class TransactionController {
         return new ResponseEntity<>(savedTransaction, HttpStatus.CREATED);
     }
 
+    // Update an existing transaction by ID
+    @PutMapping("/{id}")
+    public ResponseEntity<TransactionDTO> updateTransaction(@PathVariable Long id,
+                                                            @RequestBody TransactionDTO transactionDTO) {
+        transactionDTO.setId(id);
+        TransactionDTO updatedTransaction = transactionService.saveTransaction(transactionDTO);
+        return new ResponseEntity<>(updatedTransaction, HttpStatus.OK);
+    }
+
     // Get all transactions
     @GetMapping
     public ResponseEntity<List<TransactionDTO>> getAllTransactions() {

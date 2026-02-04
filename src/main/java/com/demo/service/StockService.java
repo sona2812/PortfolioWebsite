@@ -27,4 +27,7 @@ public interface StockService {
 
     // Calculate the total value of all stocks in the portfolio
     Double getTotalPortfolioValue();
+
+    // Update a stock's current price from Alpha Vantage and return the updated entity
+    Stock refreshLivePrice(String symbol);
 }

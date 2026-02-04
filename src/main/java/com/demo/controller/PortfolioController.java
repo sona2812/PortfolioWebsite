@@ -27,6 +27,15 @@ public class PortfolioController {
         return new ResponseEntity<>(savedPortfolio, HttpStatus.CREATED);
     }
 
+    // Update an existing portfolio by ID
+    @PutMapping("/{id}")
+    public ResponseEntity<PortfolioDTO> updatePortfolio(@PathVariable Long id,
+                                                        @RequestBody PortfolioDTO portfolioDTO) {
+        portfolioDTO.setId(id);
+        PortfolioDTO updatedPortfolio = portfolioService.savePortfolio(portfolioDTO);
+        return new ResponseEntity<>(updatedPortfolio, HttpStatus.OK);
+    }
+
     // Get all portfolios
     @GetMapping
     public ResponseEntity<List<PortfolioDTO>> getAllPortfolios() {
